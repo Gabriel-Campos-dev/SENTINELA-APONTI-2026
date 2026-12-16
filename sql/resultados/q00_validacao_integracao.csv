@@ -1,0 +1,14 @@
+verificacao;valor
+linhas desperdicio;30.0
+linhas cmv;20.0
+linhas proteinas;18.0
+linhas requisicoes;18.0
+linhas_grao dia x filial x turno;16.0
+grãos com pax distinto (esperado 0);0.0
+desperdicio sem filial (esperado 0);0.0
+cmv sem filial (esperado 0);0.0
+soma pax bruta (com repetição);37900.0
+soma pax no grão (correta);18610.0
+cmv teórico recalculado - arquivo (esperado 0);0.0
+cmv real recalculado - arquivo (esperado 0);0.0
+desvio recalculado - arquivo (esperado 0);0.0

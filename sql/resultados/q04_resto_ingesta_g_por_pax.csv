@@ -1,0 +1,7 @@
+id_filial;nome_unidade;turno;turnos_com_resto;pax;kg_resto_ingesta;resto_ingesta_g_por_pax;situacao_meta_35g
+2;Cozinha Satélite Complexo Suape;ceia;1;320;18.2;56.88;acima da meta
+2;Cozinha Satélite Complexo Suape;almoco;3;3450;145.8;42.26;acima da meta
+1;Cozinha Central Recife Antigo;jantar;1;950;39.8;41.89;acima da meta
+3;Unidade Polo Caruaru;almoco;2;1900;55.5;29.21;dentro da meta
+4;Unidade Vale Petrolina;almoco;2;1660;48.1;28.98;dentro da meta
+1;Cozinha Central Recife Antigo;almoco;4;7560;210.5;27.84;dentro da meta

@@ -1,0 +1,12 @@
+dimensao;categoria;turnos;nao_conformes;taxa_nao_conforme_pct
+dia da semana;Tuesday;2;1;50.0
+dia da semana;Sunday;7;3;42.9
+dia da semana;Monday;4;1;25.0
+dia da semana;Wednesday;3;0;0.0
+tipologia (tipo_operacao);Cozinha Satélite (Termofinalização);6;4;66.7
+tipologia (tipo_operacao);Cozinha Central (Produção & Distribuição);5;1;20.0
+tipologia (tipo_operacao);Produção Local Mista;3;0;0.0
+tipologia (tipo_operacao);Produção Local Hospitalar/Corporativa;2;0;0.0
+turno;ceia;1;1;100.0
+turno;jantar;2;1;50.0
+turno;almoco;13;3;23.1

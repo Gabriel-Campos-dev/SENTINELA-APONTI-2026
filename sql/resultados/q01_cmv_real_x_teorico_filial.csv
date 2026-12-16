@@ -1,0 +1,5 @@
+id_filial;nome_unidade;tipo_operacao;itens;cmv_teorico;cmv_real;desvio_reais;desvio_pct
+1;Cozinha Central Recife Antigo;Cozinha Central (Produção & Distribuição);11;62449.5;67189.55;4740.05;7.59
+2;Cozinha Satélite Complexo Suape;Cozinha Satélite (Termofinalização);4;22845.0;24735.0;1890.0;8.27
+4;Unidade Vale Petrolina;Produção Local Hospitalar/Corporativa;2;7295.0;7764.0;469.0;6.43
+3;Unidade Polo Caruaru;Produção Local Mista;3;9436.0;9874.8;438.8;4.65

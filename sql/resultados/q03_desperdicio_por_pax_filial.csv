@@ -1,0 +1,5 @@
+id_filial;nome_unidade;turnos;pax;kg_descartado;custo_reais;desperdicio_g_por_pax;desperdicio_reais_por_pax
+2;Cozinha Satélite Complexo Suape;6;5560;277.0;1582.0;49.82;0.2845
+1;Cozinha Central Recife Antigo;5;8510;412.0;1626.45;48.41;0.1911
+4;Unidade Vale Petrolina;2;1660;76.0;390.6;45.78;0.2353
+3;Unidade Polo Caruaru;3;2880;84.5;406.0;29.34;0.141

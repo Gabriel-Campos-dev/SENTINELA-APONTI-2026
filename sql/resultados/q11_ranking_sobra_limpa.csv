@@ -1,0 +1,16 @@
+posicao;data;nome_unidade;turno;preparacao_motivo;kg_sobra_limpa;custo_reais;sobra_g_por_pax
+1;2026-03-02;Cozinha Satélite Complexo Suape;almoco;Atraso de 40 min em transito na rodovia PE-060;31.0;434.0;26.27
+2;2026-03-04;Cozinha Central Recife Antigo;almoco;Superestimativa de publico por chuva forte no Recife;27.5;385.0;14.47
+3;2026-03-01;Cozinha Satélite Complexo Suape;almoco;Queda de temperatura no transporte Hot Box rota Litoral;24.2;338.8;21.61
+4;2026-03-03;Cozinha Satélite Complexo Suape;almoco;Temperatura dentro do limite seguro;21.5;301.0;18.7
+5;2026-03-04;Cozinha Satélite Complexo Suape;almoco;Estabilidade termica alcancada;19.8;277.2;17.84
+6;2026-03-01;Cozinha Central Recife Antigo;almoco;Producao excedente de arroz com castanhas;18.4;248.4;9.95
+7;2026-03-01;Cozinha Satélite Complexo Suape;jantar;Excedente de sopa de legumes;16.5;231.0;24.26
+8;2026-03-02;Cozinha Central Recife Antigo;almoco;Arroz integral e feijao carioca;15.6;218.4;8.13
+9;2026-03-01;Unidade Vale Petrolina;almoco;Sobra de feijao de corda;14.7;205.8;17.93
+10;2026-03-03;Cozinha Central Recife Antigo;almoco;Macarrao penne ao sugo;14.0;196.0;7.41
+11;2026-03-02;Unidade Vale Petrolina;almoco;Frango ensopado sobra de balcao termico;13.2;184.8;15.71
+12;2026-03-01;Cozinha Central Recife Antigo;jantar;Planejamento ajustado para o turno noturno;12.3;172.2;12.95
+13;2026-03-02;Unidade Polo Caruaru;almoco;Pure de batata excedente;11.4;159.6;11.88
+14;2026-03-01;Unidade Polo Caruaru;almoco;Sobra de guarnicao legumes ao vapor;9.1;127.4;9.68
+15;2026-03-04;Unidade Polo Caruaru;almoco;Otimizacao de porcionamento pelo chefe local;8.5;119.0;8.67

@@ -1,0 +1,90 @@
+﻿variavel;descricao;unidade;tipo;origem_formula;analitica_mar;modelavel_mar;analitica_nov;modelavel_nov;papel;motivo_fora_da_modelavel
+data;Data do registro (AAAA-MM-DD).;data;datetime64[ns];data_registro / data_competencia / data_processamento / data_solicitacao, convertidas;1;0;1;0;analise/dashboard;identificador
+ano;Ano da data.;ano;int32;data.dt.year;1;0;1;0;analise/dashboard;constante na amostra
+mes;Mês da data (3 = março, 11 = novembro).;mês;int32;data.dt.month;1;0;1;0;analise/dashboard;constante dentro de cada base
+dia_mes;Dia do mês.;dia;int32;data.dt.day;1;0;1;0;analise/dashboard;"identificador temporal; o dia da semana já carrega o calendário"
+dia_semana;Dia da semana em texto (SEGUNDA a DOMINGO).;;object;dia_semana_iso mapeado;1;0;1;0;analise/dashboard;redundante com dia_semana_iso
+dia_semana_iso;Dia da semana numérico: 1 = segunda ... 7 = domingo.;1-7;int32;data.dt.dayofweek + 1;1;1;1;1;feature;
+fim_de_semana;1 se sábado ou domingo.;0/1;int64;dia_semana_iso in (6, 7);1;1;1;1;feature;
+id_filial;Código numérico da filial (chave com a dimensão).;;int64;filiais.id_filial;1;0;0;0;analise/dashboard;redundante com tipologia_operacao
+codigo_unidade;Código FIL-xxx-nn da filial.;;object;filiais.codigo_unidade;1;0;0;0;analise/dashboard;identificador
+nome_unidade;Nome da filial vindo da dimensão.;;object;filiais.nome_unidade (junção por id_filial);1;0;0;0;analise/dashboard;identificador
+cidade;Cidade da filial.;;object;filiais.cidade;1;0;0;0;analise/dashboard;"descritiva; redundante com a filial"
+regiao;Região de PE da filial.;;object;filiais.regiao;1;0;0;0;analise/dashboard;"descritiva; redundante com a filial"
+tipo_operacao;Tipo de operação como vem da dimensão.;;object;filiais.tipo_operacao;1;0;0;0;analise/dashboard;redundante com tipologia_operacao
+tipologia_operacao;Tipo de operação padronizado (COZINHA_CENTRAL, COZINHA_SATELITE, PRODUCAO_LOCAL_MISTA, ...).;;textoing;tipo_operacao sem o parêntese, MAIÚSCULAS;1;1;0;0;feature;
+capacidade_refeicoes_dia;Capacidade de refeições por dia da filial.;refeições/dia;int64;filiais.capacidade_refeicoes_dia;1;1;0;0;feature;
+meta_cmv_percentual;Meta de CMV da filial (% sobre faturamento).;%;float64;filiais.meta_cmv_percentual;1;0;0;0;analise/dashboard;"sem faturamento não dá para comparar; uso só no dashboard"
+turno;Turno da refeição: ALMOCO, JANTAR ou CEIA.;;textoing;turno padronizado;1;1;0;0;feature;
+turno_ordem;Ordem do turno no dia (1 almoço, 2 jantar, 3 ceia).;1-3;int64;turno mapeado;1;0;0;0;analise/dashboard;redundante com turno
+pax_real;Refeições produzidas no turno (pax), lidas uma vez por turno.;pax;int64;MAX(refeicoes_produzidas_pax) no grão dia x filial x turno (o arquivo repete o valor por tipo de descarte);1;1;0;0;feature;
+pax_dia;Pax da filial no dia, somando todos os turnos.;pax;int64;soma de pax_real por data e filial;1;1;0;0;feature;
+pct_capacidade_dia;Ocupação do dia: pax_dia sobre a capacidade da filial.;%;float64;100 x pax_dia / capacidade_refeicoes_dia;1;1;0;0;feature;
+pax_referencia;Mediana de pax da mesma filial e turno na base (referência do erro de pax).;pax;float64;mediana de pax_real por filial x turno;1;0;0;0;analise/dashboard;calculada com a base inteira
+erro_pax;PROXY do erro de pax: pax_real menos a referência. Não existe pax previsto nos arquivos.;pax;float64;pax_real - pax_referencia;1;0;0;0;analise/dashboard;calculada com a base inteira (vazamento entre linhas)
+erro_pax_pct;Erro de pax em % da referência (proxy).;%;float64;100 x erro_pax / pax_referencia;1;0;0;0;analise/dashboard;calculada com a base inteira (vazamento entre linhas)
+n_pesagens;Quantidade de pesagens da balança no turno.;pesagens;int64;contagem de id_registro;1;0;0;0;analise/dashboard;descritiva
+kg_sobra_limpa;Sobra limpa (não distribuída) do turno. Vazio = sem pesagem.;kg;float64;soma de peso_kg onde tipo_descarte = SOBRA_LIMPA;1;0;0;0;analise/dashboard;"pós-serviço; a versão por pax está na base modelável"
+kg_resto_ingesta;Resto-ingesta (descarte de prato) do turno. Vazio = sem pesagem.;kg;float64;soma de peso_kg onde tipo_descarte = RESTO_INGESTA;1;0;0;0;analise/dashboard;vazamento: compõe o alvo
+kg_pre_preparo;Perda em pré-preparo (aparas) do turno. Vazio = sem pesagem.;kg;float64;soma de peso_kg onde tipo_descarte = PRE_PREPARO;1;0;0;0;analise/dashboard;registrada em poucos turnos de uma só filial
+kg_descartado;Total descartado no turno (sobra limpa + resto-ingesta + pré-preparo registrados).;kg;float64;soma dos três tipos, ignorando vazios;1;0;0;0;analise/dashboard;vazamento: inclui o resto-ingesta
+tem_sobra_limpa;1 se houve pesagem de sobra limpa no turno.;0/1;int64;kg_sobra_limpa não vazio;1;1;0;0;feature;
+tem_resto;1 se houve pesagem de resto-ingesta no turno.;0/1;int64;kg_resto_ingesta não vazio;1;0;0;0;analise/dashboard;vazamento: informa se o alvo pôde ser avaliado
+tem_pre_preparo;1 se houve pesagem de pré-preparo no turno.;0/1;int64;kg_pre_preparo não vazio;1;0;0;0;analise/dashboard;quase constante
+sobra_limpa_g_por_pax;Sobra limpa por refeição. Vazio = sem pesagem.;g/pax;float64;kg_sobra_limpa x 1000 / pax_real;1;1;0;0;feature;
+resto_ingesta_g_por_pax;Resto-ingesta por refeição. Vazio = sem pesagem. Meta: até 35 g/pax.;g/pax;float64;kg_resto_ingesta x 1000 / pax_real (confere com o arquivo);1;0;0;0;analise/dashboard;vazamento: define o alvo
+pre_preparo_g_por_pax;Pré-preparo por refeição. Vazio = sem pesagem.;g/pax;float64;kg_pre_preparo x 1000 / pax_real;1;0;0;0;analise/dashboard;registrada em poucos turnos de uma só filial
+desperdicio_g_por_pax;Desperdício total por refeição.;g/pax;float64;kg_descartado x 1000 / pax_real;1;0;0;0;analise/dashboard;vazamento: inclui o resto-ingesta
+custo_desperdicio_reais;Custo do desperdício como registrado no arquivo (resto-ingesta vem R$ 0,00).;R$;float64;soma de custo_estimado_reais;1;0;0;0;analise/dashboard;vazamento: custo do desperdício
+custo_resto_estimado_reais;Custo estimado do resto-ingesta. PREMISSA: mediana do custo/kg da sobra limpa.;R$;float64;kg_resto_ingesta x CUSTO_KG_RESTO;1;0;0;0;analise/dashboard;vazamento: custo do desperdício
+custo_desperdicio_ajustado_reais;Custo do desperdício com o resto-ingesta valorado pela premissa acima.;R$;float64;custo registrado (sem resto) + custo_resto_estimado_reais;1;0;0;0;analise/dashboard;vazamento: custo do desperdício
+desperdicio_reais_por_pax;Custo registrado por refeição.;R$/pax;float64;custo_desperdicio_reais / pax_real;1;0;0;0;analise/dashboard;vazamento: custo do desperdício
+custo_desperdicio_ajustado_por_pax;Custo ajustado por refeição.;R$/pax;float64;custo_desperdicio_ajustado_reais / pax_real;1;0;0;0;analise/dashboard;vazamento: custo do desperdício
+temp_sobra_min_c;Menor temperatura aferida na sobra limpa do turno. Vazio = não aferida (0 °C do arquivo vira vazio).;°C;float64;min de temp_afericao_celsius (só SOBRA_LIMPA);1;0;0;0;analise/dashboard;vazamento: define o alvo
+margem_termica_c;Folga da temperatura em relação ao limite de 60 °C. Negativo = abaixo do limite.;°C;float64;temp_sobra_min_c - 60;1;0;0;0;analise/dashboard;vazamento: define o alvo
+flag_risco_termico;1 se a sobra limpa ficou abaixo de 60 °C (RDC 216).;0/1;int64;temp_sobra_min_c < 60 ou status RISCO TERMICO (os dois coincidem);1;0;0;0;analise/dashboard;vazamento: define o alvo
+flag_resto_acima_35;1 se o resto-ingesta passou de 35 g/pax.;0/1;int64;resto_ingesta_g_por_pax > 35;1;0;0;0;analise/dashboard;vazamento: define o alvo
+margem_meta_resto_g_pax;Folga em relação à meta de 35 g/pax. Negativo = acima da meta.;g/pax;float64;35 - resto_ingesta_g_por_pax;1;0;0;0;analise/dashboard;vazamento: define o alvo
+flag_resto_ausente_pax_alto;1 se o turno tem público >= 500 e nenhuma pesagem de resto-ingesta.;0/1;int64;tem_resto = 0 e pax_real >= PAX_ALTO;1;0;0;0;analise/dashboard;vazamento: informa se o alvo pôde ser avaliado
+avaliacao_incompleta;1 se faltou pesagem de resto ou temperatura: o 0 do alvo não é conformidade comprovada.;0/1;int64;tem_resto = 0 ou temp_sobra_min_c vazio;1;0;0;0;analise/dashboard;vazamento: informa se o alvo pôde ser avaliado
+dia_nao_conforme;ALVO. Março: 1 se a sobra limpa < 60 °C OU resto-ingesta > 35 g/pax no turno. Novembro: 1 se ao menos uma pesagem de proteína passou do limite de perda no dia.;0/1;int64;regra do schema.json, igual à usada na E3;1;1;1;1;alvo;
+motivo_nao_conformidade;Motivo do alvo: CONFORME, TERMICO, RESTO_INGESTA ou TERMICO_E_RESTO_INGESTA.;;object;flags de risco térmico e resto-ingesta;1;0;0;0;analise/dashboard;vazamento: é o próprio alvo em texto
+tem_cmv;1 se há CMV para a filial no dia.;0/1;int64;n_insumos_cmv não vazio;1;1;0;0;feature;
+n_insumos_cmv;Quantidade de insumos com CMV no dia x filial (cobertura parcial).;insumos;float64;contagem de id_consumo;1;0;0;0;analise/dashboard;descritiva
+cmv_teorico_dia;"CMV teórico do dia x filial (repete nos turnos do dia; NÃO somar entre turnos).";R$;float64;soma de qtd_prevista_kg x custo_unitario_kg;1;0;0;0;analise/dashboard;custo do dia (não usado)
+cmv_real_dia;"CMV real do dia x filial (repete nos turnos do dia; NÃO somar entre turnos).";R$;float64;soma de qtd_real_kg x custo_unitario_kg;1;0;0;0;analise/dashboard;vazamento: contém o desvio de CMV
+desvio_cmv_reais_dia;Desvio do CMV (real menos teórico) no dia x filial.;R$;float64;cmv_real_dia - cmv_teorico_dia;1;0;0;0;analise/dashboard;vazamento: desvio de CMV
+desvio_cmv_pct_dia;Desvio do CMV em % do teórico.;%;float64;100 x desvio_cmv_reais_dia / cmv_teorico_dia;1;0;0;0;analise/dashboard;vazamento: desvio de CMV
+kg_excedente_dia;Quilos consumidos acima do previsto no dia x filial.;kg;float64;soma de (qtd_real_kg - qtd_prevista_kg);1;0;0;0;analise/dashboard;vazamento: desvio de CMV
+fc_excedente_medio_dia;Média do fator de correção real menos o teórico, nos insumos do dia.;;float64;média de (fator_correcao_real - fator_correcao_teorico);1;0;0;0;analise/dashboard;vazamento: desvio de CMV
+cmv_teorico_por_pax;CMV teórico por refeição (pax do dia). Cobertura parcial de insumos: não é o custo total da refeição.;R$/pax;float64;cmv_teorico_dia / pax_dia;1;1;0;0;feature;
+cmv_real_por_pax;CMV real por refeição (pax do dia). Cobertura parcial de insumos.;R$/pax;float64;cmv_real_dia / pax_dia;1;0;0;0;analise/dashboard;vazamento: contém o desvio de CMV
+unidade_codigo;Código da unidade de novembro (IND-01, HOSP-02, ESC-03).;;object;proteinas.unidade_codigo;0;0;1;0;analise/dashboard;redundante com tipologia
+tipologia;Tipologia da unidade: INDUSTRIAL, HOSPITALAR ou ESCOLAR.;;object;prefixo de unidade_codigo (schema.json);0;0;1;1;feature;
+n_turnos;Quantidade de turnos com pesagem de proteína no dia.;turnos;int64;turnos distintos;0;0;1;1;feature;
+pesagens;Quantidade de pesagens de proteína no dia x unidade.;pesagens;int64;contagem de id_pesagem;0;0;1;1;feature;
+peso_bruto_kg;Peso bruto de proteína processada no dia.;kg;float64;soma de peso_bruto_kg;0;0;1;1;feature;
+peso_pos_descong_kg;Peso após descongelamento.;kg;float64;soma de peso_pos_descong_kg;0;0;1;0;analise/dashboard;vazamento: compõe a perda
+apara_kg;Apara removida.;kg;float64;soma de apara_kg;0;0;1;0;analise/dashboard;vazamento: compõe a perda
+rejeito_kg;Rejeito.;kg;float64;soma de rejeito_kg;0;0;1;0;analise/dashboard;vazamento: compõe a perda
+peso_limpo_kg;Peso limpo, pronto para uso.;kg;float64;soma de peso_limpo_kg;0;0;1;0;analise/dashboard;vazamento: compõe a perda
+perda_total_kg;Perda total do beneficiamento.;kg;float64;soma de perda_total_kg;0;0;1;0;analise/dashboard;vazamento: define o alvo
+perda_descong_kg;Perda no descongelamento.;kg;float64;peso_bruto_kg - peso_pos_descong_kg;0;0;1;0;analise/dashboard;vazamento: compõe a perda
+perda_pct;Perda em % do peso bruto.;%;float64;100 x perda_total_kg / peso_bruto_kg;0;0;1;0;analise/dashboard;vazamento: define o alvo
+fc_real;Fator de correção real do dia.;;float64;peso_bruto_kg / peso_limpo_kg;0;0;1;0;analise/dashboard;vazamento: define o alvo
+limite_medio_ponderado_pct;Limite de perda do dia, média ponderada pelo peso bruto.;%;float64;soma(limite x bruto) / soma(bruto);0;0;1;1;feature;
+margem_perda_pp;Folga contra o limite de perda. Negativo = acima do limite.;p.p.;float64;limite_medio_ponderado_pct - perda_pct;0;0;1;0;analise/dashboard;vazamento: define o alvo
+pesagens_acima_limite;Pesagens do dia acima do limite de perda (inclui críticas).;pesagens;int64;soma de acima_limite;0;0;1;0;analise/dashboard;vazamento: define o alvo
+pesagens_criticas;Pesagens com status CRITICO_DESCONGELAMENTO.;pesagens;int64;soma de flag_critico_descongelamento;0;0;1;0;analise/dashboard;vazamento: define o alvo
+prop_aves;Proporção de AVES no peso bruto do dia.;0-1;float64;bruto AVES / peso_bruto_kg;0;0;1;1;feature;
+prop_bovina;Proporção de BOVINA no peso bruto do dia.;0-1;float64;bruto BOVINA / peso_bruto_kg;0;0;1;1;feature;
+prop_suina;Proporção de SUINA no peso bruto do dia.;0-1;float64;bruto SUINA / peso_bruto_kg;0;0;1;1;feature;
+prop_pescados;Proporção de PESCADOS no peso bruto do dia.;0-1;float64;bruto PESCADOS / peso_bruto_kg;0;0;1;1;feature;
+prop_embutidos;Proporção de EMBUTIDOS no peso bruto do dia.;0-1;float64;bruto EMBUTIDOS / peso_bruto_kg;0;0;1;1;feature;
+prop_miudos;Proporção de MIUDOS no peso bruto do dia.;0-1;float64;bruto MIUDOS / peso_bruto_kg;0;0;1;1;feature;
+prop_congelado;Proporção do peso bruto cujo nome diz CONGELADO. Heurística: só lê o nome.;0-1;float64;bruto de itens 'congelad*' / peso_bruto_kg;0;0;1;1;feature;
+tem_requisicao;1 se há requisição/transferência/compra da unidade no dia. 0 pode ser ausência de registro.;0/1;int64;req_n_movimentos não vazio;0;0;1;1;feature;
+req_n_movimentos;Movimentos de requisição da unidade no dia.;movimentos;float64;contagem de id_movimento;0;0;1;1;feature;
+req_valor_total_reais;Valor estimado dos movimentos do dia.;R$;float64;soma de valor_total_estimado;0;0;1;0;analise/dashboard;valor de compra (não usado)
+req_valor_pendente_reais;Valor estimado do que ficou pendente de entrega.;R$;float64;soma de qtd_pendente x valor_unit_estimado;0;0;1;1;feature;
+req_pendente_proteina_kg;Proteína pendente de entrega (só itens em kg ou convertidos).;kg;float64;soma de qtd_pendente_kg dos itens de proteína;0;0;1;1;feature;

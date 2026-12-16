@@ -1,0 +1,17 @@
+data;unidade_codigo;tipologia;pesagens;peso_bruto_kg;perda_total_kg;perda_pct;dia_nao_conforme
+2026-11-02;IND-01;industrial;2;90.0;24.0;26.67;1
+2026-11-03;ESC-03;escolar;1;30.0;3.0;10.0;0
+2026-11-03;HOSP-02;hospitalar;1;35.0;8.4;24.0;0
+2026-11-04;IND-01;industrial;2;73.0;14.2;19.45;1
+2026-11-05;ESC-03;escolar;1;40.0;14.0;35.0;1
+2026-11-05;HOSP-02;hospitalar;1;24.0;5.8;24.17;1
+2026-11-06;HOSP-02;hospitalar;1;18.0;2.3;12.78;0
+2026-11-06;IND-01;industrial;1;60.0;23.0;38.33;1
+2026-11-09;ESC-03;escolar;1;20.0;0.8;4.0;0
+2026-11-09;IND-01;industrial;1;42.0;10.5;25.0;1
+2026-11-10;HOSP-02;hospitalar;1;32.0;4.8;15.0;0
+2026-11-10;IND-01;industrial;1;22.0;4.6;20.91;1
+2026-11-11;ESC-03;escolar;1;38.0;6.4;16.84;0
+2026-11-12;IND-01;industrial;1;25.0;5.5;22.0;0
+2026-11-13;HOSP-02;hospitalar;1;30.0;9.4;31.33;1
+2026-11-14;IND-01;industrial;1;15.0;1.5;10.0;0

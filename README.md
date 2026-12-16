@@ -1,198 +1,195 @@
-# Prato Certo
+# Prato Certo: diagnóstico de desperdício e CMV no GastroCore ERP
 
-Projeto Integrador de Análise de Dados baseado no desafio do CESIC para o GastroCore ERP.
+Projeto Integrador APONTI, Trilha 3 (Engenharia de Dados e BI), Grupo Sentinela. Baseado no desafio de análise de dados do CESIC para o GastroCore ERP.
 
-O projeto diagnostica onde nasce o desperdício de alimentos e a distorção de CMV em cozinhas de alimentação coletiva, usando SQL, Python, Excel e Power BI, seguindo as etapas do CRISP-DM.
+O projeto investiga onde nasce o desperdício de alimentos e a distorção de CMV em cozinhas de alimentação coletiva, com Excel, SQL, Python e Power BI, seguindo as etapas do CRISP-DM.
 
-## 1. Contexto
+## 1. Contexto e problema
 
-Em cozinhas corporativas, hospitalares e escolares, o controle do CMV e do desperdício costuma ser feito com registros fragmentados. A balança registra o descarte e o sistema controla o estoque, mas não existe um diagnóstico que cruze o volume de comensais atendidos, a tipologia da operação e o comportamento dos ingredientes, como fatores de correção e validades.
+Em cozinhas industriais, hospitalares e escolares, o controle do CMV e do desperdício é fragmentado. A balança registra o descarte e o ERP controla o estoque, mas nenhuma análise cruza comensais atendidos, tipologia da operação e comportamento dos insumos, como fatores de correção.
 
-Hoje o acompanhamento depende de relatórios pontuais do ERP e de conferências das nutricionistas, sem cruzamento multivariado nem dashboards integrados. A situação foi percebida há cerca de seis meses, durante a expansão das operações piloto do GastroCore em cozinhas parceiras.
-
-Objetivo geral: estruturar um pipeline analítico e um dashboard executivo capazes de diagnosticar gargalos de CMV, identificar anomalias de desperdício conforme a RDC 216 e orientar decisões operacionais de compras e cardápios.
-
-## 2. Problema e perguntas de análise
-
-Pergunta principal: quais padrões de consumo, cardápios e tipologias de cozinha mais geram distorções no CMV e descarte excessivo de alimentos, separando sobra limpa de resto-ingesta.
+Pergunta principal: quais padrões de consumo, cardápios e tipologias de cozinha mais geram distorção no CMV e descarte excessivo, separando sobra limpa de resto-ingesta.
 
 Perguntas secundárias:
 
-- Qual a correlação entre a variação imprevista de comensais e o aumento da sobra limpa em cubas térmicas.
-- Quais categorias de insumos, como carnes, hortifrúti e laticínios, acumulam as maiores perdas financeiras no pré-preparo.
-- Existe padrão de sazonalidade ou de dia da semana com picos de não conformidade de resto-ingesta nos pratos.
+- Qual a relação entre a variação de comensais e o excesso de sobra limpa.
+- Quais categorias de insumo acumulam as maiores perdas no pré-preparo.
+- Existe padrão de dia da semana, turno ou tipologia nos picos de não conformidade.
 
-Decisões que os resultados devem apoiar: revisão de fatores de correção em fichas técnicas com alta perda, renegociação de preços de insumos críticos, ajuste do volume diário de preparo para evitar sobra em cubas e padronização das metas contratuais de CMV por filial.
+Decisões que o resultado apoia: revisão de fatores de correção, renegociação de insumos críticos, ajuste do volume de preparo e padronização das metas de CMV por filial.
 
-Públicos dos resultados: diretoria do CESIC, gerentes de filiais, nutricionistas responsáveis técnicas, equipe de compras e equipe técnica.
+## 2. Dados
 
-## 3. Variável-alvo e metas
+Cinco CSVs sintéticos do portal do CESIC, em `dados_brutos/`. Eles formam dois blocos que não têm nenhuma data em comum e não se ligam entre si.
 
-A variável-alvo é `dia_nao_conforme`, no grão dia, filial e turno.
+| Bloco | Arquivo | Linhas | Conteúdo |
+|---|---|---|---|
+| Março | gastrocore_desperdicio_rdc216.csv | 30 | Pesagens de sobra limpa, resto-ingesta e perda no pré-preparo, com pax e temperatura |
+| Março | gastrocore_consumo_cmv.csv | 20 | Consumo previsto e real por insumo, CMV orçado e realizado, curva ABC, fator de correção |
+| Março | gastrocore_filiais_pe.csv | 5 | Cadastro de filiais com tipo de operação, capacidade e meta de CMV |
+| Novembro | gastrocore_processamento_proteinas.csv | 18 | Lotes de proteína com peso bruto, aparas, rejeito, perda e fator de correção |
+| Novembro | gastrocore_requisicoes_compras.csv | 18 | Requisições, transferências e compras por unidade |
 
-```
-dia_nao_conforme = 1  se resto_ingesta > 35 g por pax  ou  desvio_cmv > 10%
-dia_nao_conforme = 0  caso contrário
-```
+O bloco de março cobre 4 dias e usa `id_filial` (1 a 5). O de novembro cobre 11 dias com pesagem e usa `unidade_codigo` (IND-01, HOSP-02, ESC-03). Não existe tabela de equivalência entre os dois códigos. A filial 5 não tem registros.
 
-| Indicador | Meta | Papel |
+O formulário do desafio prevê de 1.001 a 10.000 registros. Os arquivos recebidos têm de 5 a 30 linhas cada, então os resultados são leituras de amostra, não taxas estáveis.
+
+Os originais em `dados_brutos/` nunca são editados.
+
+## 3. Variável-alvo
+
+`dia_nao_conforme`, binária, no grão dia x filial x turno em março e dia x unidade em novembro.
+
+| Base | Grão | Vale 1 quando |
 |---|---|---|
-| Margem bruta operacional | acima de 25% | indicador de resultado |
-| Resto-ingesta por comensal | abaixo de 35 g | entra na regra do alvo |
-| Desvio de CMV sobre o teto orçado | até 10% | entra na regra do alvo |
+| Março | dia x filial x turno | A sobra limpa está abaixo de 60 °C ou o resto-ingesta passa de 35 g por pax |
+| Novembro | dia x unidade | Há ao menos uma pesagem de proteína acima do limite de perda da própria proteína |
 
-Indicadores prioritários: CMV por comensal, taxa de desperdício em kg e R$, custo de insumos críticos, margem bruta operacional e filtro por filial, separando industrial, hospitalar e escolar.
+Divergência em relação à E1: a E1 propôs a regra do roteiro, resto-ingesta acima de 35 g por pax ou desvio de CMV acima de 10%. A partir da E3 foi adotada a regra do schema do GastroCore, que troca o desvio de CMV pela temperatura da sobra limpa. O desvio de CMV segue como indicador na E5 e no dashboard. O CMV só existe por dia, filial e insumo, sem turno, e cobre parte dos insumos de cada dia.
 
-A meta do CESIC de 35 g por comensal é a regra do alvo. Percentuais de resto-ingesta citados em materiais antigos servem apenas como indicador complementar.
+Metas usadas: 35 g por pax de resto-ingesta (vem do schema), 25% e 10%. Na E1, 25% é a margem bruta e 10% o desvio de CMV. Como não há faturamento nos arquivos, a margem bruta não é calculável, e a E5 leu o 25% como meta de perda de proteína, registrando isso como premissa a confirmar.
 
-## 4. Dados
+## 4. Estrutura do repositório
 
-Os dados vêm do portal do CESIC e são sintéticos, referentes aos últimos seis meses de operação, com atualização diária no cenário real. Não contêm informações pessoais e não há restrição de LGPD.
+```
+dados_brutos/      CSVs originais do CESIC
+sql/               E3_consultas_integracao.sql, E3_executar.py e resultados/
+dados_tratados/    bases analíticas e modelináveis, tabelas limpas e dicionário (E4)
+notebooks/         E4_preparacao_dados_gastrocore.ipynb, E5_Analise_Exploratoria_GastroCore.ipynb
+dashboards/        README do dashboard Power BI e o arquivo .pbix
+relatorios/        documentos de cada entrega
+logs/              decisoes_tratamento_modulo4.md
+.vscode/           configuração para executar os notebooks a partir da raiz
+```
+
+Conteúdo de `relatorios/`:
+
+| Arquivo | Entrega |
+|---|---|
+| E1_compreensao_negocio.pdf | E1, documento de 2 páginas |
+| E1_documentacao_detalhada.pdf e .md | E1, versão detalhada com hipóteses e viabilidade de teste |
+| E2_Exploracao_Inicial_GastroCore.xlsx | E2, planilha exploratória |
+| E4_README_preparacao.md | E4, resumo, arquivos gerados e decisões |
+| E5_Relatorio_Analitico_EDA_GastroCore.docx | E5, relatório de EDA |
+
+## 5. Entregas
+
+### E1 Compreensão do negócio
+
+Problema, perguntas, decisores, metas, indicadores, alvo e cinco hipóteses. A versão detalhada indica quais hipóteses os arquivos permitem testar.
+
+### E2 Exploração em Excel
+
+`relatorios/E2_Exploracao_Inicial_GastroCore.xlsx` tem Leia-me, mapa dos dados, tabelas dinâmicas, gráficos, leitura do alvo e a aba Problemas de qualidade, com os problemas numerados de Q01 a Q29. Os cinco CSVs entram em abas de dados.
+
+### E3 Consultas em SQL
+
+`sql/E3_consultas_integracao.sql`, em DuckDB, integra as fontes em dois blocos e cria o alvo. Os resultados ficam em `sql/resultados/`.
+
+| Consulta | Conteúdo |
+|---|---|
+| q00 | Validação da integração |
+| q01, q02 | CMV real contra teórico por filial e por dia |
+| q03, q04 | Desperdício por pax e resto-ingesta em g por pax |
+| q05 | Alvo por dia, filial e turno |
+| q06, q07 | Bivariadas do alvo e tipologia contra alvo em proteínas |
+| q08 | Perda em reais por categoria de insumo |
+| q09, q10, q11 | Rankings de insumos críticos, proteínas críticas e sobra limpa |
+| q12 | Integração de proteínas com requisições |
+| export_dia_filial_turno, export_dia_unidade_proteinas | Visões consumidas pelo Python |
+
+### E4 Preparação em Python
+
+`notebooks/E4_preparacao_dados_gastrocore.ipynb` inspeciona, padroniza, trata pesagens, deriva variáveis e gera as bases em `dados_tratados/`, em CSV com separador `;`, decimal `.` e UTF-8.
 
 | Arquivo | Conteúdo |
 |---|---|
-| gastrocore_desperdicio_rdc.csv | 30 pesagens sintéticas de sobra limpa, resto-ingesta e temperatura |
-| gastrocore_consumo_cmv.csv | 20 registros de consumo previsto e real, curva ABC e fator de correção |
-| gastrocore_filiais_pe.csv | 5 unidades de referência em Pernambuco com metas de CMV e comensais |
-| gastrocore_processamento_p...csv | 18 lotes sintéticos de açougue com peso bruto, degelo, aparas, rejeito, perda percentual e fator de correção real |
-| gastrocore_requisicoes_com...csv | 18 movimentações sintéticas de requisição de estoque, transferência e compra estimada |
-| schema.sql | Esquema PostgreSQL v0.4.0 com 15 tabelas |
-| gastrocore_schema.json | Esquema JSON v2.1.0 que unifica as tabelas e os CSVs |
+| base_analitica_gastrocore_mar2026.csv | Março, dia x filial x turno, 16 linhas e 60 colunas, para EDA e dashboard |
+| base_modelavel_gastrocore_mar2026.csv | Março sem vazamento do alvo, 16 linhas e 13 colunas, para o Módulo 7 |
+| base_analitica_proteinas_nov2026.csv | Novembro, dia x unidade, 16 linhas e 37 colunas |
+| base_modelavel_proteinas_nov2026.csv | Novembro sem vazamento do alvo, 16 linhas e 19 colunas |
+| limpo_*.csv | Cinco tabelas limpas, uma por fonte, no grão original |
+| dicionario_variaveis_modulo4.csv | 89 variáveis com descrição, fórmula, papel e presença em cada base |
 
-Os arquivos originais ficam em `dados_brutos/` e nunca são editados. Todo tratamento acontece em cópias, nos notebooks e consultas.
+Cada decisão de tratamento está em `logs/decisoes_tratamento_modulo4.md`, de D01 a D35. As bases modeláveis não têm resto-ingesta, temperatura, desvio e custo de CMV, custo do desperdício, margens, `erro_pax` e, em novembro, perda, fator de correção, apara, rejeito e status. O notebook falha se uma dessas colunas aparecer.
 
-Manifestos de transporte térmico só entram se ajudarem a explicar sobra ou perda e não são obrigatórios.
+### E5 Análise exploratória
 
-## 5. Fluxo de trabalho e entregas
+`notebooks/E5_Analise_Exploratoria_GastroCore.ipynb` e `relatorios/E5_Relatorio_Analitico_EDA_GastroCore.docx` respondem às perguntas do desafio. Resultados principais:
 
-```
-E1 Negócio -> E2 Excel -> E3 SQL -> E4 Python -> E5 EDA -> E6 Power BI
-```
+- Das 32 unidades de análise, 13 (40,6%) são não conformes: 5 de 16 turnos em março e 8 de 16 dias x unidade em novembro.
+- As médias estão dentro das metas, mas as proporções não: 44,4% das pesagens de proteína passam do limite da própria proteína, 38,5% dos turnos com resto-ingesta passam de 35 g por pax e 35% dos insumos desviam mais de 10% no CMV.
+- A Cozinha Satélite Suape concentra 4 dos 5 turnos não conformes de março, a tipologia industrial tem 5 dos 8 dias não conformes de novembro e a proteína congelada responde por 6 das 8 pesagens acima do limite.
+- Com 16 linhas por base, esses resultados são pistas a validar.
 
-As saídas se encadeiam: a visão agregada do SQL entra na preparação em Python, a base analítica da E4 sustenta a EDA e o dashboard, e a base modelável fica pronta para o Módulo 7.
+### E6 Dashboard em Power BI
 
-| Entrega | Produto | Peso |
-|---|---|---|
-| E1 Compreensão do negócio | Documento de 1 a 2 páginas com problema, perguntas, metas, indicadores, alvo, público e hipóteses | 10% |
-| E2 Exploração em Excel | Planilha com tabelas dinâmicas, gráficos simples e aba Problemas de qualidade | 10% |
-| E3 Consultas em SQL | Arquivo .sql comentado e resultados exportados em CSV | 15% |
-| E4 Preparação em Python | Notebook, base analítica, base modelável, dicionário de dados e README das decisões | 25% |
-| E5 Análise exploratória | Relatório de EDA com gráficos comentados, hipóteses confirmadas ou descartadas e limitações | 20% |
-| E6 Dashboard em Power BI | Arquivo .pbix, medidas DAX documentadas e apresentação de até 5 minutos | 20% |
+Documentação em `dashboards/README.md`: três páginas (Executivo CMV, Qualidade RDC 216, Proteínas e Compras), modelo estrela com dimensão unificada de unidades, scripts Power Query e medidas DAX. O arquivo `.pbix` e o tema JSON ficam nesta pasta.
 
-### E1 a E3
+## 6. Como executar
 
-Na E1 o problema é formalizado antes de abrir os dados. Na E2 os cinco arquivos são abertos em Excel sem tratamento, para mapear colunas, tipos e chaves, montar tabelas dinâmicas, fazer a primeira leitura do alvo por tipologia e registrar problemas de qualidade. Na E3 os CSVs são carregados em DuckDB ou SQLite e cruzados para calcular CMV real e teórico, desvio percentual, desperdício em kg e R$ por comensal e resto-ingesta em g por comensal. O alvo é criado com `CASE WHEN`.
-
-### E4
-
-Inspecionar dimensões, tipos, nulos e duplicados. Padronizar categorias de insumo, filiais e unidades de medida. Tratar pesagens com valores negativos, zero com muitos comensais ou acima do produzido. Derivar variáveis de calendário, turno, tipologia, sobra limpa, resto-ingesta, CMV por comensal, desvios, margem, erro de previsão de comensais e o alvo. Gerar duas bases:
-
-- Base analítica, completa, usada na EDA e no dashboard.
-- Base modelável, sem resto-ingesta, desvio de CMV e custo do desperdício, para evitar vazamento do alvo no Módulo 7.
-
-### E5
-
-Indicadores gerais contra as metas, comparações por tipologia, turno e semana, percentual de dias não conformes por tipologia, turno, dia da semana, preparação e faixa de erro de comensais, correlação entre variação de comensais e sobra limpa, perdas no pré-preparo e anomalias, com cuidado em subgrupos pequenos.
-
-### E6
-
-Modelo estrela com dimensões data, filial, turno e preparação, e fatos de produção, consumo e desperdício. Segmentadores obrigatórios por filial, tipologia e período.
-
-| Página | Tema | Conteúdo |
-|---|---|---|
-| 1 | Visão geral | Cartões de KPI e metas |
-| 2 | CMV e margem | Análise por filial |
-| 3 | Desperdício | Sobra limpa e resto-ingesta |
-| 4 | Comensais | Previsto e real |
-| 5 | Insumos críticos | Custo e perdas |
-| 6 | Não conformes | Dias e anomalias |
-
-Três a cinco números do dashboard são conferidos contra o SQL ou o notebook.
-
-## 6. Estrutura do repositório
-
-```
-dados_brutos/      CSVs originais do CESIC, nunca editados
-sql/               E3_consultas_prato_certo.sql
-dados_tratados/    base_analitica.csv, base_modelavel.csv
-notebooks/         E4_preparacao.ipynb, E5_eda.ipynb
-dashboards/        E6_prato_certo.pbix
-relatorios/        E1_compreensao_negocio.pdf, E2_exploracao.xlsx
-README.md
-```
-
-Cada arquivo leva o código da entrega no início do nome.
-
-## 7. Como reproduzir
-
-Requisitos: Python 3.10 ou superior, Jupyter, DuckDB ou SQLite, Power BI Desktop e Excel.
+Requisitos: Python 3.10 ou superior, Power BI Desktop e Excel.
 
 ```
 git clone https://github.com/Gabriel-Campos-dev/SENTINELA-APONTI-2026.git
 cd SENTINELA-APONTI-2026
 python -m venv .venv
 .venv\Scripts\activate
-pip install pandas polars seaborn matplotlib duckdb jupyter
+pip install pandas numpy matplotlib duckdb jupyter
 ```
 
-Ordem de execução:
+E3: executar a partir da pasta `sql/`, porque os caminhos são relativos.
 
-1. Colocar os CSVs do portal em `dados_brutos/`.
-2. Executar `sql/E3_consultas_prato_certo.sql` em DuckDB ou SQLite. Os resultados são exportados para `dados_tratados/`.
-3. Rodar `notebooks/E4_preparacao.ipynb` para gerar `base_analitica.csv` e `base_modelavel.csv`.
-4. Rodar `notebooks/E5_eda.ipynb`.
-5. Abrir `dashboards/E6_prato_certo.pbix` no Power BI Desktop e apontar a fonte para `dados_tratados/base_analitica.csv`.
+```
+cd sql
+python E3_executar.py
+cd ..
+```
 
-## 8. Convenções do repositório
+E4 e E5: os notebooks esperam a raiz do repositório como diretório de trabalho. No VS Code, abra a pasta do repositório e use o ajuste já incluído em `.vscode/settings.json` (`jupyter.notebookFileRoot`). Em outro ambiente, acrescente `%cd ..` na primeira célula.
 
-- Nomes de arquivo com o código da entrega no início, sem espaços e sem acentos.
+Atenção: o notebook E4 grava um `README.md` na raiz ao final. Para não sobrescrever este arquivo, altere `ARQUIVO_README` na célula de geração para `relatorios/E4_README_preparacao.md` antes de reexecutá-lo.
+
+Para importar os CSVs de `dados_tratados/` no Power BI, escolha UTF-8 e, em Transformar dados, use configuração regional Inglês (Estados Unidos) nas colunas decimais.
+
+## 7. Convenções
+
+- Arquivos de entrega com o código da entrega no início do nome, exceto os gerados pelos notebooks.
 - Commits curtos no imperativo, por exemplo `Adiciona consultas de CMV da E3`.
-- Uma branch por entrega, como `e3-sql`, integrada na principal por pull request.
-- Dados brutos não são alterados. Qualquer correção é feita em código e registrada na seção 9.
-- Notebooks são salvos com as saídas e executados do início ao fim antes do commit.
+- Uma branch por entrega, integrada por pull request revisado por outra pessoa.
+- Dados brutos não são alterados. Toda correção é feita em código e registrada em `logs/`.
+- Notebooks salvos com as saídas e executados do início ao fim antes do commit.
 
-## 9. Qualidade dos dados e decisões de tratamento
+## 8. Limitações
 
-Problemas conhecidos de origem: categorias não padronizadas e inconsistências entre fontes. A E2 deve listar, na aba Problemas de qualidade, categorias com nomes diferentes, unidades misturadas e datas ou filiais com grafias distintas.
+- Amostra de 5 a 30 linhas por arquivo e janela de 4 dias em março e 11 em novembro. Não há base para conclusões de sazonalidade.
+- Sem de-para entre `id_filial` e os códigos IND, HOSP e ESC, os blocos de março e novembro não se integram. A tipologia industrial, hospitalar e escolar só existe em novembro.
+- Não há pax previsto. O `erro_pax` é um proxy, a distância do pax real à mediana da filial e do turno.
+- Não há faturamento, logo a margem bruta e o CMV percentual sobre receita não são calculáveis.
+- Não há cardápio, ficha técnica nem manifesto hot box nos arquivos.
+- O CMV cobre de 1 a 6 insumos por dia, então CMV por pax serve para comparar real e teórico, não para comparar filiais.
+- A RDC 216 trata de boas práticas sanitárias e não traz fórmulas de sobra limpa ou resto-ingesta. Valem as fórmulas da literatura de nutrição, com a fonte citada.
+- Padrões encontrados indicam associação, não causa.
 
-Cada decisão tomada na E4 é registrada abaixo, com a regra aplicada e o motivo.
+Pendências de esclarecimento com o CESIC estão na seção 9 de `relatorios/E1_documentacao_detalhada.md` e no fim de `relatorios/E4_README_preparacao.md`.
 
-| Fonte | Problema | Decisão | Motivo |
-|---|---|---|---|
-| a preencher na E4 | | | |
-
-## 10. Glossário
+## 9. Glossário
 
 | Termo | Significado |
 |---|---|
 | CMV | Custo da mercadoria vendida |
 | Pax | Comensais atendidos |
-| Fator de correção | Relação entre o peso bruto do insumo e o peso utilizável depois do pré-preparo |
-| Sobra limpa | Alimento preparado que não foi distribuído |
+| Fator de correção | Peso bruto dividido pelo peso utilizável após o pré-preparo |
+| Sobra limpa | Alimento preparado e não distribuído |
 | Resto-ingesta | Alimento servido e devolvido no prato |
-| Tipologia | Tipo de operação: industrial, hospitalar ou escolar |
+| Tipologia | Industrial, hospitalar ou escolar |
 | RDC 216 | Resolução da Anvisa sobre boas práticas em serviços de alimentação |
-| Grão | Nível de detalhe de uma linha da tabela, aqui dia, filial e turno |
 | Hot box | Caixa térmica de transporte das refeições |
 
-## 11. Riscos e cuidados
+## 10. Equipe
 
-- A RDC 216 trata de boas práticas sanitárias e não traz fórmulas de sobra limpa ou resto-ingesta. Devem ser usadas as fórmulas da literatura de nutrição, com a fonte citada.
-- E3 e E4 dependem de uma chave comum entre cardápio, ficha técnica, insumos e balança. Dúvidas de regra de negócio vão ao CESIC.
-- Padrões encontrados indicam associação, não causa.
-- Subgrupos pequenos podem gerar anomalias sem significado estatístico.
-
-## 12. Próximos passos
-
-A base modelável da E4 alimenta o Módulo 7, com árvore de decisão e regras de associação avaliadas por lift e cobertura.
-
-## 13. Equipe e organização
-
-Tarefas acompanhadas em quadro no Trello, com uma lista por estágio e um cartão por entrega.
-
-Integrantes: a preencher.
+Grupo Sentinela. Integrantes: a preencher. Tarefas acompanhadas em quadro no Trello, com um cartão por entrega.
 
 ## Fonte dos dados
 
-Dados sintéticos fornecidos pelo CESIC para fins didáticos. A documentação completa de requisitos do GastroCore ERP é usada apenas como anexo.
+Dados sintéticos fornecidos pelo CESIC para fins didáticos.

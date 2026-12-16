@@ -1,0 +1,31 @@
+﻿id_registro;id_filial;turno;tipo_descarte;peso_kg;custo_estimado_reais;refeicoes_produzidas_pax;resto_ingesta_por_pax_gramas;temp_afericao_celsius;status_sanitario;motivo_declarado;data;flag_pesagem_invalida;custo_ajustado_reais
+1;1;ALMOCO;SOBRA_LIMPA;18.4;248.4;1850;;68.5;CONFORME RDC 216;Producao excedente de arroz com castanhas;2026-03-01;0;248.4
+2;1;ALMOCO;RESTO_INGESTA;52.1;0.0;1850;28.16;;DESCARTE OBRIGATORIO;Descarte natural de bandejas dos comensais;2026-03-01;0;729.4
+3;1;ALMOCO;PRE_PREPARO;34.8;191.4;1850;;;APARA ORGANICA;Cascas de legumes e aparas de peito de frango;2026-03-01;0;191.4
+4;2;ALMOCO;SOBRA_LIMPA;24.2;338.8;1120;;58.4;RISCO TERMICO (<60C);Queda de temperatura no transporte Hot Box rota Litoral;2026-03-01;0;338.8
+5;2;ALMOCO;RESTO_INGESTA;48.6;0.0;1120;43.39;;DESCARTE OBRIGATORIO;Porcionamento excessivo reportado no self-service;2026-03-01;0;680.4
+6;3;ALMOCO;SOBRA_LIMPA;9.1;127.4;940;;64.2;CONFORME RDC 216;Sobra de guarnicao legumes ao vapor;2026-03-01;0;127.4
+7;3;ALMOCO;RESTO_INGESTA;26.4;0.0;940;28.08;;DESCARTE OBRIGATORIO;Dentro do indice aceitavel (<35g);2026-03-01;0;369.59999999999997
+8;4;ALMOCO;SOBRA_LIMPA;14.7;205.8;820;;66.0;CONFORME RDC 216;Sobra de feijao de corda;2026-03-01;0;205.8
+9;4;ALMOCO;RESTO_INGESTA;22.5;0.0;820;27.43;;DESCARTE OBRIGATORIO;Indice controlado dentro do padrao;2026-03-01;0;315.0
+10;1;JANTAR;SOBRA_LIMPA;12.3;172.2;950;;65.1;CONFORME RDC 216;Planejamento ajustado para o turno noturno;2026-03-01;0;172.2
+11;1;JANTAR;RESTO_INGESTA;39.8;0.0;950;41.89;;DESCARTE OBRIGATORIO;Sobras no prato elevadas no turno da noite;2026-03-01;0;557.1999999999999
+12;2;JANTAR;SOBRA_LIMPA;16.5;231.0;680;;63.0;CONFORME RDC 216;Excedente de sopa de legumes;2026-03-01;0;231.0
+13;2;CEIA;RESTO_INGESTA;18.2;0.0;320;56.88;;DESCARTE OBRIGATORIO;Turno de ceia com baixa ingestao relativa (alto resto);2026-03-01;0;254.79999999999998
+14;1;ALMOCO;SOBRA_LIMPA;15.6;218.4;1920;;67.8;CONFORME RDC 216;Arroz integral e feijao carioca;2026-03-02;0;218.4
+15;1;ALMOCO;RESTO_INGESTA;58.4;0.0;1920;30.42;;DESCARTE OBRIGATORIO;Indice conforme padrao institucional;2026-03-02;0;817.6
+16;1;ALMOCO;PRE_PREPARO;39.1;215.05;1920;;;APARA ORGANICA;Limpeza de carne bovina acem (FC 1.28);2026-03-02;0;215.05
+17;2;ALMOCO;SOBRA_LIMPA;31.0;434.0;1180;;56.9;RISCO TERMICO (<60C);Atraso de 40 min em transito na rodovia PE-060;2026-03-02;0;434.0
+18;2;ALMOCO;RESTO_INGESTA;51.2;0.0;1180;43.39;;DESCARTE OBRIGATORIO;Cardapio com peixe teve rejeicao superior a media;2026-03-02;0;716.8000000000001
+19;3;ALMOCO;SOBRA_LIMPA;11.4;159.6;960;;65.8;CONFORME RDC 216;Pure de batata excedente;2026-03-02;0;159.6
+20;3;ALMOCO;RESTO_INGESTA;29.1;0.0;960;30.31;;DESCARTE OBRIGATORIO;Aceitacao satisfatoria;2026-03-02;0;407.40000000000003
+21;4;ALMOCO;SOBRA_LIMPA;13.2;184.8;840;;64.5;CONFORME RDC 216;Frango ensopado sobra de balcao termico;2026-03-02;0;184.8
+22;4;ALMOCO;RESTO_INGESTA;25.6;0.0;840;30.48;;DESCARTE OBRIGATORIO;Indice controlado dentro do padrao;2026-03-02;0;358.40000000000003
+23;1;ALMOCO;SOBRA_LIMPA;14.0;196.0;1890;;68.0;CONFORME RDC 216;Macarrao penne ao sugo;2026-03-03;0;196.0
+24;1;ALMOCO;RESTO_INGESTA;51.0;0.0;1890;26.98;;DESCARTE OBRIGATORIO;Excelente aceitacao da massa;2026-03-03;0;714.0
+25;2;ALMOCO;SOBRA_LIMPA;21.5;301.0;1150;;61.5;CONFORME RDC 216;Temperatura dentro do limite seguro;2026-03-03;0;301.0
+26;2;ALMOCO;RESTO_INGESTA;46.0;0.0;1150;40.0;;DESCARTE OBRIGATORIO;Turno de manutencao da refinaria com fluxo variavel;2026-03-03;0;644.0
+27;1;ALMOCO;SOBRA_LIMPA;27.5;385.0;1900;;69.2;CONFORME RDC 216;Superestimativa de publico por chuva forte no Recife;2026-03-04;0;385.0
+28;1;ALMOCO;RESTO_INGESTA;49.0;0.0;1900;25.79;;DESCARTE OBRIGATORIO;Prato bem aceito pelos que compareceram;2026-03-04;0;686.0
+29;2;ALMOCO;SOBRA_LIMPA;19.8;277.2;1110;;62.0;CONFORME RDC 216;Estabilidade termica alcancada;2026-03-04;0;277.2
+30;3;ALMOCO;SOBRA_LIMPA;8.5;119.0;980;;67.1;CONFORME RDC 216;Otimizacao de porcionamento pelo chefe local;2026-03-04;0;119.0

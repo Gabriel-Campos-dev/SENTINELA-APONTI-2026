@@ -1,0 +1,20 @@
+unidade_codigo;item;bruto_processado_kg;perda_kg;perda_pct;solicitado_kg;entregue_kg;pendente_kg;pendente_reais;presenca
+IND-01;Acem Bovino Congelado;50.0;16.0;32.0;120.0;0.0;120.0;3948.0;nos dois
+ESC-03;File de Frango Congelado;78.0;20.4;26.2;150.0;0.0;150.0;2835.0;nos dois
+HOSP-02;Bife do Vazio Congelado;;;;60.0;0.0;60.0;2124.0;só em requisições
+IND-01;Charque Dianteira;25.0;5.5;22.0;50.0;0.0;50.0;2045.0;nos dois
+HOSP-02;Coxa com Sobrecoxa;35.0;8.4;24.0;90.0;0.0;90.0;1206.0;nos dois
+IND-01;Carne Moida Congelada;;;;30.0;30.0;0.0;0.0;só em requisições
+IND-01;File de Frango Congelado;40.0;8.0;20.0;40.0;40.0;0.0;0.0;nos dois
+ESC-03;Calabresa Defumada;20.0;0.8;4.0;;;;;só em processamento
+ESC-03;Carne Moida Congelada;30.0;3.0;10.0;;;;;só em processamento
+HOSP-02;Alcatra Bovina Resfriada;32.0;4.8;15.0;;;;;só em processamento
+HOSP-02;Asinha de Frango Congelada;18.0;2.3;12.8;;;;;só em processamento
+HOSP-02;Costela Suina Congelada;30.0;9.4;31.3;;;;;só em processamento
+HOSP-02;File de Peixe Congelado;24.0;5.8;24.2;;;;;só em processamento
+IND-01;Bacon Defumado em Manta;15.0;1.5;10.0;;;;;só em processamento
+IND-01;Bife do Vazio Congelado;42.0;10.5;25.0;;;;;só em processamento
+IND-01;Bisteca Suina Congelada;28.0;7.2;25.7;;;;;só em processamento
+IND-01;Costela Bovina Serrada;60.0;23.0;38.3;;;;;só em processamento
+IND-01;Coxao Mole Resfriado;45.0;7.0;15.6;;;;;só em processamento
+IND-01;Figado Bovino Resfriado;22.0;4.6;20.9;;;;;só em processamento

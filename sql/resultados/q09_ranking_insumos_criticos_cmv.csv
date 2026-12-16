@@ -1,0 +1,18 @@
+posicao;nome_insumo;curva_abc;cmv_teorico;cmv_real;desvio_reais;desvio_pct;acumulado_pct
+1;Acem Bovina em Cubos;Curva A;18975.0;21165.75;2190.75;11.55;29.1
+2;Alcatra Fatiada p/ Bife;Curva A;15840.0;17512.0;1672.0;10.56;51.2
+3;Carne Moida Patinho;Curva A;16740.0;17748.0;1008.0;6.02;64.6
+4;Lombo Suino Fatiado;Curva A;12120.0;12768.0;648.0;5.35;73.2
+5;File de Tilapia Fresco;Curva A;6840.0;7296.0;456.0;6.67;79.3
+6;Batata Inglesa Lisa;Curva B;1491.0;1760.8;269.8;18.1;82.8
+7;Carne de Sol de Primeira;Curva A;7980.0;8232.0;252.0;3.16;86.2
+8;Coxa e Sobrecoxa Desossada;Curva A;4620.0;4867.5;247.5;5.36;89.5
+9;Peito de Frango Sem Osso;Curva A;8316.0;8553.6;237.6;2.86;92.6
+10;Cenoura Tipo Extra;Curva B;832.0;972.8;140.8;16.92;94.5
+11;Abobora Jacarezinho;Curva C;528.0;633.6;105.6;20.0;95.9
+12;Tomate Longa Vida;Curva C;756.5;854.4;97.9;12.94;97.2
+13;Mandioca Manteiga Macaxeira;Curva B;928.0;1009.2;81.2;8.75;98.3
+14;Queijo Coalho em Cubos;Curva A;3690.0;3751.5;61.5;1.67;99.1
+15;Arroz Parboilizado Tipo 1;Curva B;1116.0;1147.0;31.0;2.78;99.5
+16;Feijao Carioca Selecionado;Curva B;798.0;823.2;25.2;3.16;99.8
+17;Manga Tommy em Cubos (Salada);Curva C;455.0;468.0;13.0;2.86;100.0
