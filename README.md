@@ -188,7 +188,7 @@ Pendências de esclarecimento com o CESIC estão na seção 9 de `relatorios/E1_
 
 ## 10. Equipe
 
-Grupo Sentinela. Integrantes: a preencher. Tarefas acompanhadas em quadro no Trello, com um cartão por entrega.
+Grupo Sentinela. Integrantes: José Cristovam, Gabriel Campos, Ricardo Rafael e Ruan Gualberto. Tarefas acompanhadas em quadro no Trello, com um cartão por entrega.
 
 ## Fonte dos dados
 
